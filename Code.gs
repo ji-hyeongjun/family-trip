@@ -32,7 +32,9 @@ var SPOTS_SHEET = 'SPOTS';
 var EPISODES_SHEET = 'EPISODES';
 var DELETED_SHEET = 'DELETED';
 
-var TRIP_HEADERS = ['id', 'title', 'startDate', 'endDate', 'scope', 'country', 'city', 'category', 'members', 'summary', 'highlight', 'splitCount', 'expenses', 'updatedAt'];
+var TRIP_HEADERS = ['id', 'title', 'startDate', 'endDate', 'scope', 'country', 'city', 'category', 'members', 'summary', 'highlight', 'splitCount', 'expenses', 'updatedAt', 'coverPhoto'];
+/** 대표사진(data URL) 셀 최대 길이 — Google Sheets 셀당 50,000자 제한에서 안전하게 남기는 여유분 */
+var TRIP_COVER_MAX = 49000;
 var SPOT_HEADERS = ['id', 'tripId', 'type', 'name', 'city', 'rating', 'review', 'tip', 'revisit', 'updatedAt'];
 var EPISODE_HEADERS = ['id', 'tripId', 'speaker', 'category', 'text', 'date', 'updatedAt'];
 var DEL_HEADERS = ['id', 'kind', 'deletedAt'];
@@ -236,7 +238,7 @@ function headersFor_(kind) {
 }
 
 var COL_WIDTHS = {
-  trip: [110, 200, 96, 96, 62, 90, 110, 90, 220, 320, 140, 62, 320, 150],
+  trip: [110, 200, 96, 96, 62, 90, 110, 90, 220, 320, 140, 62, 320, 150, 320],
   spot: [110, 110, 80, 170, 110, 60, 280, 200, 70, 150],
   episode: [110, 110, 100, 84, 380, 96, 150]
 };
@@ -245,12 +247,24 @@ function ensureSheet_(name, headers, kind) {
   var ss = getSS_();
   var sh = ss.getSheetByName(name);
   if (sh) {
-    // 헤더 줄이 비어 있으면 채워 넣는다
+    // 헤더 줄이 비어 있으면 채워 넣고, 기존 시트에 새 컬럼(coverPhoto 등)이
+    // 추가됐으면 빈 헤더 칸을 자동으로 메워 이전 시트와도 호환되게 한다.
     try {
-      var first = sh.getRange(1, 1, 1, 1).getValue();
-      if (String(first).trim() === '') {
+      var lastCol = sh.getLastColumn();
+      var width = Math.max(lastCol < 1 ? 1 : lastCol, headers.length);
+      var haveRow = sh.getRange(1, 1, 1, width).getValues()[0] || [];
+      var first = haveRow[0] === undefined || haveRow[0] === null ? '' : String(haveRow[0]).trim();
+      if (first === '') {
         sh.getRange(1, 1, 1, headers.length).setValues([headers])
           .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');
+      } else {
+        for (var c = 1; c < headers.length; c++) {
+          var cur = haveRow[c] === undefined || haveRow[c] === null ? '' : String(haveRow[c]).trim();
+          if (!cur) {
+            sh.getRange(1, c + 1).setValue(headers[c])
+              .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');
+          }
+        }
       }
     } catch (e) {}
     return sh;
@@ -485,6 +499,16 @@ function parseExpenses_(v) {
   return out;
 }
 
+function normalizeCoverPhoto_(v) {
+  var s = String(v === undefined || v === null ? '' : v).trim();
+  if (!s) return '';
+  // 이미지 data URL만 허용 (예: data:image/jpeg;base64,...)
+  if (!/^data:image\/[a-z0-9.+-]+;base64,/i.test(s)) return '';
+  // 50,000자 셀 제한을 넘길 값은 잘린 이미지가 되지 않도록 아예 비운다
+  if (s.length > TRIP_COVER_MAX) return '';
+  return s;
+}
+
 function normalizeTrip_(r) {
   r = r || {};
   var startDate = toDateStr_(r.startDate);
@@ -509,6 +533,7 @@ function normalizeTrip_(r) {
     highlight: String(r.highlight || '').trim(),
     splitCount: split,
     expenses: parseExpenses_(r.expenses),
+    coverPhoto: normalizeCoverPhoto_(r.coverPhoto),
     updatedAt: Number(r.updatedAt) || Date.now()
   };
 }
@@ -568,7 +593,8 @@ function itemToRow_(kind, item) {
       item.highlight || '',
       item.splitCount || 2,
       JSON.stringify(item.expenses || []),
-      Number(item.updatedAt) || Date.now()
+      Number(item.updatedAt) || Date.now(),
+      normalizeCoverPhoto_(item.coverPhoto)
     ];
   }
   if (kind === 'spot') {
@@ -612,7 +638,8 @@ function rowToTrip_(row) {
     highlight: String(row[10] === undefined || row[10] === null ? '' : row[10]).trim(),
     splitCount: Math.max(1, Math.round(toNum_(row[11], 2))),
     expenses: parseExpenses_(row[12]),
-    updatedAt: Number(row[13]) || Date.now()
+    updatedAt: Number(row[13]) || Date.now(),
+    coverPhoto: normalizeCoverPhoto_(row[14])
   };
 }
 

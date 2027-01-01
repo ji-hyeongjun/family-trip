@@ -281,6 +281,13 @@ main{
 .trip-card::before{content:''; position:absolute; top:0; left:0; right:0; height:4px; background:var(--mint)}
 .trip-card.overseas::before{background:var(--sky)}
 .trip-card:active{transform:scale(.985)}
+/* 대표사진이 있는 카드는 인스타그램·매거진 커버처럼 */
+.trip-card.has-cover{padding:0}
+.trip-card.has-cover::before{display:none}
+.tc-cover{position:relative; width:100%; aspect-ratio:16 / 9; overflow:hidden; background:var(--card-2)}
+.tc-cover img{width:100%; height:100%; object-fit:cover; display:block}
+.tc-cover::after{content:''; position:absolute; left:0; right:0; bottom:0; height:36%; background:linear-gradient(to top, rgba(15,23,42,.42), rgba(15,23,42,0)); pointer-events:none}
+.tc-body{padding:16px 18px 14px}
 .tc-top{display:flex; align-items:center; gap:8px; margin-bottom:10px}
 .tc-date{
   display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px;
@@ -450,6 +457,10 @@ main{
 }
 .detail-hero::before{content:''; position:absolute; top:0; left:0; right:0; height:4px; background:var(--mint)}
 .detail-hero.overseas::before{background:var(--sky)}
+.dh-cover{position:relative; display:block; width:100%; margin:0 0 14px; padding:0; border:none; border-radius:16px; overflow:hidden; background:var(--card-2); aspect-ratio:16 / 10; cursor:zoom-in}
+.dh-cover img{width:100%; height:100%; object-fit:cover; display:block}
+.dh-cover:active{transform:scale(.992)}
+.dh-cover-hint{position:absolute; right:8px; bottom:8px; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; color:#fff; background:rgba(15,23,42,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); white-space:nowrap}
 .dh-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
 .dh-title{margin:0 0 8px; font-size:24px; font-weight:800; letter-spacing:-.035em; line-height:1.28; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
 .dh-meta{font-size:13px; font-weight:500; color:var(--ink-2); line-height:1.7; display:flex; flex-wrap:wrap; align-items:center; gap:6px; word-break:keep-all}
@@ -625,6 +636,30 @@ select.input{padding-right:36px; text-overflow:ellipsis}
   border-radius:12px; padding:10px 13px; font-size:13px; font-weight:600; margin:10px 0 0; line-height:1.45;
 }
 
+/* ===================== Cover photo (대표사진) picker ===================== */
+.cover-drop{
+  width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:126px; padding:18px 14px; border-radius:16px; border:1.5px dashed var(--mint-line);
+  background:var(--mint-soft); color:var(--mint-text); text-align:center; transition:transform .1s, background .15s;
+}
+.cover-drop:active{transform:scale(.985); background:var(--mint-line)}
+.cover-drop-ico{font-size:24px; line-height:1.1}
+.cover-drop-main{font-size:14px; font-weight:800; letter-spacing:-.02em}
+.cover-drop-sub{font-size:11.5px; font-weight:600; color:var(--mint-text); opacity:.82}
+.cover-preview{position:relative; width:100%; aspect-ratio:16 / 10; border-radius:16px; overflow:hidden; background:var(--card-2); box-shadow:0 6px 18px rgba(15,23,42,.10)}
+.cover-preview img{width:100%; height:100%; object-fit:cover; display:block}
+.cover-preview-btns{position:absolute; right:8px; bottom:8px; display:flex; gap:6px}
+.cover-pill{
+  min-height:34px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.35);
+  background:rgba(15,23,42,.58); color:#fff; font-size:12px; font-weight:700;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); white-space:nowrap;
+}
+.cover-pill:active{transform:scale(.96)}
+.cover-pill.danger{background:rgba(240,68,82,.84); border-color:rgba(255,255,255,.25)}
+.cover-status{display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11.5px; font-weight:600; color:var(--mint-text); word-break:keep-all}
+.cover-busy{width:12px; height:12px; border-radius:50%; border:2px solid var(--mint-line); border-top-color:var(--mint); animation:spin .7s linear infinite; display:inline-block; flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* ===================== Settings tab ===================== */
 .set-card{padding:18px 16px 16px; margin-bottom:14px; border-radius:20px}
 .set-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; flex-wrap:wrap}
@@ -714,6 +749,20 @@ details.guide[open] summary::after{content:'▴'}
 .modal-msg{margin:0 0 16px; font-size:13.5px; color:var(--muted); line-height:1.65; word-break:keep-all}
 .modal-btns{display:flex; gap:8px; margin-top:6px}
 .modal-btns .btn{flex:1 1 0}
+
+/* ===================== Fullscreen cover lightbox ===================== */
+.lightbox{
+  position:fixed; inset:0; z-index:95; display:flex; align-items:center; justify-content:center;
+  padding:16px; padding-top:calc(16px + env(safe-area-inset-top)); padding-bottom:calc(16px + env(safe-area-inset-bottom));
+}
+.lb-backdrop{position:absolute; inset:0; background:rgba(9,12,18,.9); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.lb-img{position:relative; z-index:1; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; border-radius:14px; box-shadow:0 18px 48px rgba(0,0,0,.5); display:block}
+.lb-close{
+  position:absolute; z-index:2; top:calc(12px + env(safe-area-inset-top)); right:14px; min-height:40px; padding:0 15px;
+  border-radius:999px; border:1px solid rgba(255,255,255,.22); background:rgba(15,23,42,.62); color:#fff;
+  font-size:13px; font-weight:700; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.lb-close:active{transform:scale(.96)}
 
 /* ===================== Wide screens ===================== */
 @media (min-width:760px){
@@ -823,6 +872,12 @@ details.guide[open] summary::after{content:'▴'}
   </div>
 </div>
 
+<div id="coverLightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="대표사진 크게 보기">
+  <div class="lb-backdrop" data-action="lightbox-close"></div>
+  <img id="coverLightboxImg" class="lb-img" alt="">
+  <button type="button" class="lb-close" data-action="lightbox-close" aria-label="닫기">닫기 ✕</button>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
@@ -836,7 +891,7 @@ details.guide[open] summary::after{content:'▴'}
    *  real-time sync through a Google Apps Script Web App (Code.gs).
    * ============================================================ */
 
-  var CODE_GS_TEXT = "/**\n * 🧳 두 가족 여행 기록실 — Google Apps Script 백엔드 (Code.gs)\n * ------------------------------------------------------------------\n * 이 스크립트는 따로 시트를 만들 필요 없이, 처음 실행될 때\n *   \"두 가족 여행 기록실 DB\" 스프레드시트를 자동으로 만들고\n *   TRIPS · SPOTS · EPISODES · DELETED 탭 4개를 자동으로 준비합니다.\n *   (스프레드시트 ID는 ScriptProperties 의 AUTO_SS_ID 에 저장됩니다.)\n *\n * [설치 4단계]\n *  1. Google 시트 → 확장 프로그램(Extensions) → Apps Script\n *     (빈 스프레드시트 하나를 열어 두고 하셔도 돼요. 꼭 새 시트를\n *      쓰지 않고 이 스크립트가 전용 DB를 알아서 만들어요.)\n *  2. 기존 코드를 모두 지우고 이 Code.gs 전체를 붙여넣기 → 저장(💾)\n *  3. 배포(Deploy) → 새 배포(New deployment) → 유형: 웹 앱(Web app)\n *     · 다음 사용자로 실행(Execute as): 나(Me)\n *     · 액세스 권한이 있는 사용자(Who has access): 모든 사용자(Anyone)\n *     → 배포 → 권한 승인\n *  4. 나온 웹 앱 URL(…/exec)을 두 가족 여행 기록실 앱의 ⚙️ 설정에 붙여넣기\n *\n * 처음에는 기록이 하나도 없는 빈 상태에서 시작합니다.\n * ------------------------------------------------------------------\n */\n\n/** 스프레드시트 ID (비워두면 이 스크립트가 연결된 시트 또는 자동 생성 DB 를 사용) */\nvar SPREADSHEET_ID = '';\n\n/** 모임 PIN — 비워두면 누구나 추가/수정/삭제 가능. 값을 넣으면 같은 PIN을 보낸 요청만 허용 */\nvar SCRIPT_PIN = '';\n\nvar TRIPS_SHEET = 'TRIPS';\nvar SPOTS_SHEET = 'SPOTS';\nvar EPISODES_SHEET = 'EPISODES';\nvar DELETED_SHEET = 'DELETED';\n\nvar TRIP_HEADERS = ['id', 'title', 'startDate', 'endDate', 'scope', 'country', 'city', 'category', 'members', 'summary', 'highlight', 'splitCount', 'expenses', 'updatedAt'];\nvar SPOT_HEADERS = ['id', 'tripId', 'type', 'name', 'city', 'rating', 'review', 'tip', 'revisit', 'updatedAt'];\nvar EPISODE_HEADERS = ['id', 'tripId', 'speaker', 'category', 'text', 'date', 'updatedAt'];\nvar DEL_HEADERS = ['id', 'kind', 'deletedAt'];\n\nvar TRIP_CATEGORIES = ['가족여행', '호캉스', '캠핑', '맛집투어', '해외여행', '기타'];\nvar SPOT_TYPES = ['맛집', '숙소', '명소', '카페', '액티비티'];\nvar EXPENSE_CATEGORIES = ['숙박', '식비', '교통·항공', '액티비티', '쇼핑', '기타'];\nvar EPISODE_CATEGORIES = ['레전드', '웃음', '감동', '돌발', '명언'];\n\n/* ============================ 진입점 ============================ */\n\nfunction doGet(e) {\n  var callback = (e && e.parameter && e.parameter.callback) ? String(e.parameter.callback) : '';\n  var out;\n  try {\n    var lock = LockService.getScriptLock();\n    lock.waitLock(20000);\n    try {\n      var ss = getSS_();\n      var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));\n      var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));\n      var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));\n      out = {\n        ok: true,\n        app: '두 가족 여행 기록실',\n        trips: trips,\n        spots: spots,\n        episodes: episodes,\n        deleted: readDeleted_(),\n        counts: { trips: trips.length, spots: spots.length, episodes: episodes.length },\n        pinRequired: SCRIPT_PIN !== '',\n        serverTime: Date.now()\n      };\n    } finally {\n      lock.releaseLock();\n    }\n  } catch (err) {\n    out = { ok: false, error: 'SERVER_ERROR', message: errorMessage_(err) };\n  }\n  return jsonOut_(out, callback);\n}\n\nfunction doPost(e) {\n  var out;\n  try {\n    var body = parseBody_(e);\n    var pinGiven = String(body.pin === undefined || body.pin === null ? '' : body.pin);\n    var action = String(body.action || '').toLowerCase();\n\n    if (action === 'ping') {\n      var c = countAll_();\n      out = {\n        ok: true,\n        pong: true,\n        counts: c,\n        count: c.trips,\n        pinRequired: SCRIPT_PIN !== '',\n        pinOk: SCRIPT_PIN === '' || pinGiven === String(SCRIPT_PIN),\n        serverTime: Date.now()\n      };\n      return jsonOut_(out);\n    }\n\n    if (SCRIPT_PIN !== '' && pinGiven !== String(SCRIPT_PIN)) {\n      return jsonOut_({ ok: false, error: 'PIN_MISMATCH', message: '모임 PIN이 올바르지 않습니다.' });\n    }\n\n    var lock = LockService.getScriptLock();\n    lock.waitLock(20000);\n    try {\n      if (action === 'save') {\n        var kind = normalizeKind_(body.kind);\n        var sheetName = sheetNameFor_(kind);\n        var headers = headersFor_(kind);\n        var sh = ensureSheet_(sheetName, headers, kind);\n        var item = normalizeItem_(kind, body.item);\n        if (kind === 'trip') {\n          if (!item.title) throw new Error('여행 이름이 비어 있습니다.');\n          if (!item.startDate) throw new Error('여행 시작 날짜가 올바르지 않습니다.');\n          if (!item.endDate) item.endDate = item.startDate;\n          if (item.endDate < item.startDate) item.endDate = item.startDate;\n        } else if (kind === 'spot') {\n          if (!item.name) throw new Error('스팟 이름이 비어 있습니다.');\n        } else if (kind === 'episode') {\n          if (!item.text) throw new Error('썰 내용이 비어 있습니다.');\n        }\n        item.updatedAt = Number(item.updatedAt) || Date.now();\n\n        var row = itemToRow_(kind, item);\n        var rowNum = findRowById_(sh, item.id);\n        if (rowNum > 0) {\n          sh.getRange(rowNum, 1, 1, headers.length).setValues([row]);\n        } else {\n          sh.getRange(sh.getLastRow() + 1, 1, 1, headers.length).setValues([row]);\n        }\n        out = { ok: true, action: 'save', kind: kind, item: item, counts: countAll_() };\n      } else if (action === 'delete') {\n        var dKind = normalizeKind_(body.kind);\n        var dId = String(body.id || '').trim();\n        if (!dId) throw new Error('삭제할 기록 id가 없습니다.');\n        var dSheet = ensureSheet_(sheetNameFor_(dKind), headersFor_(dKind), dKind);\n        var delRow = findRowById_(dSheet, dId);\n        if (delRow > 0) dSheet.deleteRow(delRow);\n        recordDeleted_(dId, dKind);\n        out = { ok: true, action: 'delete', kind: dKind, id: dId, existed: delRow > 0, counts: countAll_() };\n      } else {\n        out = { ok: false, error: 'UNKNOWN_ACTION', message: '알 수 없는 action 입니다: ' + action };\n      }\n    } finally {\n      lock.releaseLock();\n    }\n  } catch (err) {\n    out = { ok: false, error: 'SERVER_ERROR', message: errorMessage_(err) };\n  }\n  return jsonOut_(out);\n}\n\n/** 편집기에서 직접 실행해 보는 연결 확인용 함수 */\nfunction testConnection() {\n  var ss = getSS_();\n  var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));\n  var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));\n  var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));\n  Logger.log('두 가족 여행 기록실 DB: ' + ss.getName() + ' / 여행 ' + trips.length + ' · 스팟 ' + spots.length + ' · 썰 ' + episodes.length + ' / PIN 사용: ' + (SCRIPT_PIN !== ''));\n  return { trips: trips.length, spots: spots.length, episodes: episodes.length };\n}\n\n/* ============================ 응답 도우미 ============================ */\n\nfunction jsonOut_(obj, callback) {\n  var json = JSON.stringify(obj);\n  if (callback && /^[A-Za-z_$][0-9A-Za-z_$.]*$/.test(callback)) {\n    return ContentService.createTextOutput(callback + '(' + json + ');')\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction parseBody_(e) {\n  var body = {};\n  try {\n    if (e && e.postData && e.postData.contents) {\n      body = JSON.parse(e.postData.contents);\n    }\n  } catch (err) {\n    body = {};\n  }\n  if (e && e.parameter) {\n    for (var k in e.parameter) {\n      if (Object.prototype.hasOwnProperty.call(e.parameter, k) && body[k] === undefined) {\n        body[k] = e.parameter[k];\n      }\n    }\n  }\n  return body || {};\n}\n\nfunction errorMessage_(err) {\n  if (!err) return '알 수 없는 오류';\n  return String(err.message || err);\n}\n\n/* ============================ 시트 접근 ============================ */\n\nfunction getSS_() {\n  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  var props = PropertiesService.getScriptProperties();\n  var savedId = props.getProperty('AUTO_SS_ID');\n  if (savedId) {\n    try {\n      return SpreadsheetApp.openById(savedId);\n    } catch (e) {\n      // 삭제됐거나 접근 불가하면 새로 생성\n    }\n  }\n  ss = SpreadsheetApp.create('두 가족 여행 기록실 DB');\n  props.setProperty('AUTO_SS_ID', ss.getId());\n  return ss;\n}\n\nfunction normalizeKind_(kind) {\n  var k = String(kind || '').toLowerCase();\n  if (k === 'trip' || k === 'trips') return 'trip';\n  if (k === 'spot' || k === 'spots') return 'spot';\n  if (k === 'episode' || k === 'episodes') return 'episode';\n  throw new Error('알 수 없는 기록 종류입니다: ' + kind);\n}\n\nfunction sheetNameFor_(kind) {\n  if (kind === 'trip') return TRIPS_SHEET;\n  if (kind === 'spot') return SPOTS_SHEET;\n  return EPISODES_SHEET;\n}\n\nfunction headersFor_(kind) {\n  if (kind === 'trip') return TRIP_HEADERS;\n  if (kind === 'spot') return SPOT_HEADERS;\n  return EPISODE_HEADERS;\n}\n\nvar COL_WIDTHS = {\n  trip: [110, 200, 96, 96, 62, 90, 110, 90, 220, 320, 140, 62, 320, 150],\n  spot: [110, 110, 80, 170, 110, 60, 280, 200, 70, 150],\n  episode: [110, 110, 100, 84, 380, 96, 150]\n};\n\nfunction ensureSheet_(name, headers, kind) {\n  var ss = getSS_();\n  var sh = ss.getSheetByName(name);\n  if (sh) {\n    // 헤더 줄이 비어 있으면 채워 넣는다\n    try {\n      var first = sh.getRange(1, 1, 1, 1).getValue();\n      if (String(first).trim() === '') {\n        sh.getRange(1, 1, 1, headers.length).setValues([headers])\n          .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n      }\n    } catch (e) {}\n    return sh;\n  }\n\n  sh = ss.insertSheet(name);\n  sh.getRange(1, 1, 1, headers.length).setValues([headers])\n    .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n  sh.setFrozenRows(1);\n  try {\n    var widths = COL_WIDTHS[kind] || [];\n    for (var i = 0; i < widths.length; i++) sh.setColumnWidth(i + 1, widths[i]);\n    sh.getRange('A:A').setNumberFormat('@');\n    if (kind === 'trip') {\n      sh.getRange('C:D').setNumberFormat('@');\n    } else if (kind === 'episode') {\n      sh.getRange('F:F').setNumberFormat('@');\n    }\n  } catch (fmtErr) { /* 서식 실패는 무시 */ }\n  return sh;\n}\n\nfunction getDeletedSheet_() {\n  var ss = getSS_();\n  var sh = ss.getSheetByName(DELETED_SHEET);\n  if (sh) return sh;\n  sh = ss.insertSheet(DELETED_SHEET);\n  sh.getRange(1, 1, 1, DEL_HEADERS.length).setValues([DEL_HEADERS])\n    .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n  sh.setFrozenRows(1);\n  try {\n    sh.setColumnWidth(1, 130);\n    sh.setColumnWidth(2, 90);\n    sh.setColumnWidth(3, 150);\n  } catch (e) {}\n  return sh;\n}\n\nfunction countAll_() {\n  var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));\n  var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));\n  var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));\n  return { trips: trips.length, spots: spots.length, episodes: episodes.length };\n}\n\nfunction readRows_(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();\n}\n\nfunction readTrips_(sh) {\n  var vals = readRows_(sh);\n  var out = [];\n  for (var i = 0; i < vals.length; i++) {\n    var row = vals[i];\n    if (String(row[0]).trim() === '' && String(row[1]).trim() === '') continue;\n    var trip = rowToTrip_(row);\n    if (!trip.title) continue;\n    if (!trip.id) {\n      trip.id = newId_('t');\n      try { sh.getRange(i + 2, 1).setValue(trip.id); } catch (setErr) {}\n    }\n    out.push(trip);\n  }\n  return out;\n}\n\nfunction readSpots_(sh) {\n  var vals = readRows_(sh);\n  var out = [];\n  for (var i = 0; i < vals.length; i++) {\n    var row = vals[i];\n    if (String(row[0]).trim() === '' && String(row[3]).trim() === '') continue;\n    var spot = rowToSpot_(row);\n    if (!spot.name) continue;\n    if (!spot.id) {\n      spot.id = newId_('s');\n      try { sh.getRange(i + 2, 1).setValue(spot.id); } catch (setErr) {}\n    }\n    out.push(spot);\n  }\n  return out;\n}\n\nfunction readEpisodes_(sh) {\n  var vals = readRows_(sh);\n  var out = [];\n  for (var i = 0; i < vals.length; i++) {\n    var row = vals[i];\n    if (String(row[0]).trim() === '' && String(row[4]).trim() === '') continue;\n    var ep = rowToEpisode_(row);\n    if (!ep.text) continue;\n    if (!ep.id) {\n      ep.id = newId_('e');\n      try { sh.getRange(i + 2, 1).setValue(ep.id); } catch (setErr) {}\n    }\n    out.push(ep);\n  }\n  return out;\n}\n\nfunction findRowById_(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return -1;\n  var ids = sh.getRange(2, 1, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]).trim() === String(id)) return i + 2;\n  }\n  return -1;\n}\n\nfunction readDeleted_() {\n  var sh = getDeletedSheet_();\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  var vals = sh.getRange(2, 1, last - 1, 3).getValues();\n  var out = [];\n  var seen = {};\n  for (var i = 0; i < vals.length; i++) {\n    var id = String(vals[i][0]).trim();\n    var kind = String(vals[i][1]).trim();\n    if (!id || !kind) continue;\n    var key = kind + '|' + id;\n    if (seen[key]) continue;\n    seen[key] = true;\n    out.push({ id: id, kind: kind, deletedAt: Number(vals[i][2]) || 1 });\n  }\n  return out;\n}\n\nfunction recordDeleted_(id, kind) {\n  var sh = getDeletedSheet_();\n  var last = sh.getLastRow();\n  if (last >= 2) {\n    var vals = sh.getRange(2, 1, last - 1, 2).getValues();\n    for (var i = 0; i < vals.length; i++) {\n      if (String(vals[i][0]).trim() === String(id) && String(vals[i][1]).trim() === String(kind)) return;\n    }\n  }\n  sh.getRange(sh.getLastRow() + 1, 1, 1, 3).setValues([[String(id), String(kind), Date.now()]]);\n}\n\n/* ============================ 직렬화 / 정규화 ============================ */\n\nfunction newId_(prefix) {\n  return prefix + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36);\n}\n\nfunction pad2_(n) {\n  n = String(n);\n  return n.length < 2 ? '0' + n : n;\n}\n\nfunction toDateStr_(v) {\n  if (v instanceof Date) {\n    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');\n  }\n  var s = String(v === undefined || v === null ? '' : v).trim();\n  var m = s.match(/^(\\d{4})[.\\-\\/]\\s?(\\d{1,2})[.\\-\\/]\\s?(\\d{1,2})/);\n  if (m) return m[1] + '-' + pad2_(m[2]) + '-' + pad2_(m[3]);\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return s;\n  return '';\n}\n\nfunction toBool_(v) {\n  if (v === true) return true;\n  var s = String(v === undefined || v === null ? '' : v).trim().toLowerCase();\n  return s === 'true' || s === 'y' || s === '1' || s === 'yes' || s === '예' || s === 'on';\n}\n\nfunction toNum_(v, fallback) {\n  var n = Number(v);\n  return isFinite(n) ? n : fallback;\n}\n\nfunction oneOf_(v, list, fallback) {\n  var s = String(v === undefined || v === null ? '' : v).trim();\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] === s) return s;\n  }\n  return fallback;\n}\n\nfunction parseMembers_(v) {\n  var list = [];\n  if (Object.prototype.toString.call(v) === '[object Array]') {\n    list = v;\n  } else {\n    list = String(v === undefined || v === null ? '' : v).split(/[,，]/);\n  }\n  var out = [];\n  var seen = {};\n  for (var i = 0; i < list.length; i++) {\n    var name = String(list[i] === undefined || list[i] === null ? '' : list[i]).trim();\n    if (!name || seen[name]) continue;\n    seen[name] = true;\n    out.push(name);\n  }\n  return out;\n}\n\nfunction normalizeExpense_(x) {\n  x = x || {};\n  var amount = toNum_(x.amount, 0);\n  if (amount < 0) amount = 0;\n  return {\n    id: String(x.id || '').trim() || newId_('x'),\n    category: oneOf_(x.category, EXPENSE_CATEGORIES, '기타'),\n    label: String(x.label || '').trim(),\n    amount: Math.round(amount),\n    payer: String(x.payer || '').trim()\n  };\n}\n\nfunction parseExpenses_(v) {\n  var list = v;\n  if (typeof v === 'string') {\n    var s = v.trim();\n    if (!s) return [];\n    try { list = JSON.parse(s); } catch (e) { list = []; }\n  }\n  if (Object.prototype.toString.call(list) !== '[object Array]') return [];\n  var out = [];\n  for (var i = 0; i < list.length; i++) {\n    var item = list[i];\n    if (!item || typeof item !== 'object') continue;\n    var ex = normalizeExpense_(item);\n    if (!ex.label && !ex.amount) continue;\n    out.push(ex);\n  }\n  return out;\n}\n\nfunction normalizeTrip_(r) {\n  r = r || {};\n  var startDate = toDateStr_(r.startDate);\n  var endDate = toDateStr_(r.endDate);\n  if (startDate && !endDate) endDate = startDate;\n  if (startDate && endDate && endDate < startDate) endDate = startDate;\n  var split = Math.round(toNum_(r.splitCount, 2));\n  if (split < 1) split = 1;\n  if (split > 20) split = 20;\n  var scope = oneOf_(r.scope, ['국내', '해외'], '국내');\n  return {\n    id: String(r.id || '').trim() || newId_('t'),\n    title: String(r.title || '').trim(),\n    startDate: startDate,\n    endDate: endDate,\n    scope: scope,\n    country: scope === '해외' ? String(r.country || '').trim() : '',\n    city: String(r.city || '').trim(),\n    category: oneOf_(r.category, TRIP_CATEGORIES, '가족여행'),\n    members: parseMembers_(r.members),\n    summary: String(r.summary || '').trim(),\n    highlight: String(r.highlight || '').trim(),\n    splitCount: split,\n    expenses: parseExpenses_(r.expenses),\n    updatedAt: Number(r.updatedAt) || Date.now()\n  };\n}\n\nfunction normalizeSpot_(r) {\n  r = r || {};\n  var rating = Math.round(toNum_(r.rating, 0));\n  if (rating < 0) rating = 0;\n  if (rating > 5) rating = 5;\n  return {\n    id: String(r.id || '').trim() || newId_('s'),\n    tripId: String(r.tripId || '').trim(),\n    type: oneOf_(r.type, SPOT_TYPES, '맛집'),\n    name: String(r.name || '').trim(),\n    city: String(r.city || '').trim(),\n    rating: rating,\n    review: String(r.review || '').trim(),\n    tip: String(r.tip || '').trim(),\n    revisit: toBool_(r.revisit),\n    updatedAt: Number(r.updatedAt) || Date.now()\n  };\n}\n\nfunction normalizeEpisode_(r) {\n  r = r || {};\n  var date = toDateStr_(r.date);\n  return {\n    id: String(r.id || '').trim() || newId_('e'),\n    tripId: String(r.tripId || '').trim(),\n    speaker: String(r.speaker || '').trim(),\n    category: oneOf_(r.category, EPISODE_CATEGORIES, '레전드'),\n    text: String(r.text || '').trim(),\n    date: date,\n    updatedAt: Number(r.updatedAt) || Date.now()\n  };\n}\n\nfunction normalizeItem_(kind, item) {\n  if (kind === 'trip') return normalizeTrip_(item);\n  if (kind === 'spot') return normalizeSpot_(item);\n  return normalizeEpisode_(item);\n}\n\nfunction itemToRow_(kind, item) {\n  if (kind === 'trip') {\n    return [\n      item.id,\n      item.title,\n      item.startDate,\n      item.endDate,\n      item.scope,\n      item.country || '',\n      item.city || '',\n      item.category,\n      (item.members || []).join(', '),\n      item.summary || '',\n      item.highlight || '',\n      item.splitCount || 2,\n      JSON.stringify(item.expenses || []),\n      Number(item.updatedAt) || Date.now()\n    ];\n  }\n  if (kind === 'spot') {\n    return [\n      item.id,\n      item.tripId || '',\n      item.type,\n      item.name,\n      item.city || '',\n      item.rating || 0,\n      item.review || '',\n      item.tip || '',\n      item.revisit ? 'Y' : '',\n      Number(item.updatedAt) || Date.now()\n    ];\n  }\n  return [\n    item.id,\n    item.tripId || '',\n    item.speaker || '',\n    item.category,\n    item.text,\n    item.date || '',\n    Number(item.updatedAt) || Date.now()\n  ];\n}\n\nfunction rowToTrip_(row) {\n  var scope = oneOf_(row[4], ['국내', '해외'], '국내');\n  return {\n    id: String(row[0] === undefined || row[0] === null ? '' : row[0]).trim(),\n    title: String(row[1] === undefined || row[1] === null ? '' : row[1]).trim(),\n    startDate: toDateStr_(row[2]),\n    endDate: toDateStr_(row[3]),\n    scope: scope,\n    country: String(row[5] === undefined || row[5] === null ? '' : row[5]).trim(),\n    city: String(row[6] === undefined || row[6] === null ? '' : row[6]).trim(),\n    category: oneOf_(row[7], TRIP_CATEGORIES, '가족여행'),\n    members: parseMembers_(row[8]),\n    summary: String(row[9] === undefined || row[9] === null ? '' : row[9]).trim(),\n    highlight: String(row[10] === undefined || row[10] === null ? '' : row[10]).trim(),\n    splitCount: Math.max(1, Math.round(toNum_(row[11], 2))),\n    expenses: parseExpenses_(row[12]),\n    updatedAt: Number(row[13]) || Date.now()\n  };\n}\n\nfunction rowToSpot_(row) {\n  var rating = Math.round(toNum_(row[5], 0));\n  if (rating < 0) rating = 0;\n  if (rating > 5) rating = 5;\n  return {\n    id: String(row[0] === undefined || row[0] === null ? '' : row[0]).trim(),\n    tripId: String(row[1] === undefined || row[1] === null ? '' : row[1]).trim(),\n    type: oneOf_(row[2], SPOT_TYPES, '맛집'),\n    name: String(row[3] === undefined || row[3] === null ? '' : row[3]).trim(),\n    city: String(row[4] === undefined || row[4] === null ? '' : row[4]).trim(),\n    rating: rating,\n    review: String(row[6] === undefined || row[6] === null ? '' : row[6]).trim(),\n    tip: String(row[7] === undefined || row[7] === null ? '' : row[7]).trim(),\n    revisit: toBool_(row[8]),\n    updatedAt: Number(row[9]) || Date.now()\n  };\n}\n\nfunction rowToEpisode_(row) {\n  return {\n    id: String(row[0] === undefined || row[0] === null ? '' : row[0]).trim(),\n    tripId: String(row[1] === undefined || row[1] === null ? '' : row[1]).trim(),\n    speaker: String(row[2] === undefined || row[2] === null ? '' : row[2]).trim(),\n    category: oneOf_(row[3], EPISODE_CATEGORIES, '레전드'),\n    text: String(row[4] === undefined || row[4] === null ? '' : row[4]).trim(),\n    date: toDateStr_(row[5]),\n    updatedAt: Number(row[6]) || Date.now()\n  };\n}\n";
+  var CODE_GS_TEXT = "/**\n * 🧳 두 가족 여행 기록실 — Google Apps Script 백엔드 (Code.gs)\n * ------------------------------------------------------------------\n * 이 스크립트는 따로 시트를 만들 필요 없이, 처음 실행될 때\n *   \"두 가족 여행 기록실 DB\" 스프레드시트를 자동으로 만들고\n *   TRIPS · SPOTS · EPISODES · DELETED 탭 4개를 자동으로 준비합니다.\n *   (스프레드시트 ID는 ScriptProperties 의 AUTO_SS_ID 에 저장됩니다.)\n *\n * [설치 4단계]\n *  1. Google 시트 → 확장 프로그램(Extensions) → Apps Script\n *     (빈 스프레드시트 하나를 열어 두고 하셔도 돼요. 꼭 새 시트를\n *      쓰지 않고 이 스크립트가 전용 DB를 알아서 만들어요.)\n *  2. 기존 코드를 모두 지우고 이 Code.gs 전체를 붙여넣기 → 저장(💾)\n *  3. 배포(Deploy) → 새 배포(New deployment) → 유형: 웹 앱(Web app)\n *     · 다음 사용자로 실행(Execute as): 나(Me)\n *     · 액세스 권한이 있는 사용자(Who has access): 모든 사용자(Anyone)\n *     → 배포 → 권한 승인\n *  4. 나온 웹 앱 URL(…/exec)을 두 가족 여행 기록실 앱의 ⚙️ 설정에 붙여넣기\n *\n * 처음에는 기록이 하나도 없는 빈 상태에서 시작합니다.\n * ------------------------------------------------------------------\n */\n\n/** 스프레드시트 ID (비워두면 이 스크립트가 연결된 시트 또는 자동 생성 DB 를 사용) */\nvar SPREADSHEET_ID = '';\n\n/** 모임 PIN — 비워두면 누구나 추가/수정/삭제 가능. 값을 넣으면 같은 PIN을 보낸 요청만 허용 */\nvar SCRIPT_PIN = '';\n\nvar TRIPS_SHEET = 'TRIPS';\nvar SPOTS_SHEET = 'SPOTS';\nvar EPISODES_SHEET = 'EPISODES';\nvar DELETED_SHEET = 'DELETED';\n\nvar TRIP_HEADERS = ['id', 'title', 'startDate', 'endDate', 'scope', 'country', 'city', 'category', 'members', 'summary', 'highlight', 'splitCount', 'expenses', 'updatedAt', 'coverPhoto'];\n/** 대표사진(data URL) 셀 최대 길이 — Google Sheets 셀당 50,000자 제한에서 안전하게 남기는 여유분 */\nvar TRIP_COVER_MAX = 49000;\nvar SPOT_HEADERS = ['id', 'tripId', 'type', 'name', 'city', 'rating', 'review', 'tip', 'revisit', 'updatedAt'];\nvar EPISODE_HEADERS = ['id', 'tripId', 'speaker', 'category', 'text', 'date', 'updatedAt'];\nvar DEL_HEADERS = ['id', 'kind', 'deletedAt'];\n\nvar TRIP_CATEGORIES = ['가족여행', '호캉스', '캠핑', '맛집투어', '해외여행', '기타'];\nvar SPOT_TYPES = ['맛집', '숙소', '명소', '카페', '액티비티'];\nvar EXPENSE_CATEGORIES = ['숙박', '식비', '교통·항공', '액티비티', '쇼핑', '기타'];\nvar EPISODE_CATEGORIES = ['레전드', '웃음', '감동', '돌발', '명언'];\n\n/* ============================ 진입점 ============================ */\n\nfunction doGet(e) {\n  var callback = (e && e.parameter && e.parameter.callback) ? String(e.parameter.callback) : '';\n  var out;\n  try {\n    var lock = LockService.getScriptLock();\n    lock.waitLock(20000);\n    try {\n      var ss = getSS_();\n      var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));\n      var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));\n      var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));\n      out = {\n        ok: true,\n        app: '두 가족 여행 기록실',\n        trips: trips,\n        spots: spots,\n        episodes: episodes,\n        deleted: readDeleted_(),\n        counts: { trips: trips.length, spots: spots.length, episodes: episodes.length },\n        pinRequired: SCRIPT_PIN !== '',\n        serverTime: Date.now()\n      };\n    } finally {\n      lock.releaseLock();\n    }\n  } catch (err) {\n    out = { ok: false, error: 'SERVER_ERROR', message: errorMessage_(err) };\n  }\n  return jsonOut_(out, callback);\n}\n\nfunction doPost(e) {\n  var out;\n  try {\n    var body = parseBody_(e);\n    var pinGiven = String(body.pin === undefined || body.pin === null ? '' : body.pin);\n    var action = String(body.action || '').toLowerCase();\n\n    if (action === 'ping') {\n      var c = countAll_();\n      out = {\n        ok: true,\n        pong: true,\n        counts: c,\n        count: c.trips,\n        pinRequired: SCRIPT_PIN !== '',\n        pinOk: SCRIPT_PIN === '' || pinGiven === String(SCRIPT_PIN),\n        serverTime: Date.now()\n      };\n      return jsonOut_(out);\n    }\n\n    if (SCRIPT_PIN !== '' && pinGiven !== String(SCRIPT_PIN)) {\n      return jsonOut_({ ok: false, error: 'PIN_MISMATCH', message: '모임 PIN이 올바르지 않습니다.' });\n    }\n\n    var lock = LockService.getScriptLock();\n    lock.waitLock(20000);\n    try {\n      if (action === 'save') {\n        var kind = normalizeKind_(body.kind);\n        var sheetName = sheetNameFor_(kind);\n        var headers = headersFor_(kind);\n        var sh = ensureSheet_(sheetName, headers, kind);\n        var item = normalizeItem_(kind, body.item);\n        if (kind === 'trip') {\n          if (!item.title) throw new Error('여행 이름이 비어 있습니다.');\n          if (!item.startDate) throw new Error('여행 시작 날짜가 올바르지 않습니다.');\n          if (!item.endDate) item.endDate = item.startDate;\n          if (item.endDate < item.startDate) item.endDate = item.startDate;\n        } else if (kind === 'spot') {\n          if (!item.name) throw new Error('스팟 이름이 비어 있습니다.');\n        } else if (kind === 'episode') {\n          if (!item.text) throw new Error('썰 내용이 비어 있습니다.');\n        }\n        item.updatedAt = Number(item.updatedAt) || Date.now();\n\n        var row = itemToRow_(kind, item);\n        var rowNum = findRowById_(sh, item.id);\n        if (rowNum > 0) {\n          sh.getRange(rowNum, 1, 1, headers.length).setValues([row]);\n        } else {\n          sh.getRange(sh.getLastRow() + 1, 1, 1, headers.length).setValues([row]);\n        }\n        out = { ok: true, action: 'save', kind: kind, item: item, counts: countAll_() };\n      } else if (action === 'delete') {\n        var dKind = normalizeKind_(body.kind);\n        var dId = String(body.id || '').trim();\n        if (!dId) throw new Error('삭제할 기록 id가 없습니다.');\n        var dSheet = ensureSheet_(sheetNameFor_(dKind), headersFor_(dKind), dKind);\n        var delRow = findRowById_(dSheet, dId);\n        if (delRow > 0) dSheet.deleteRow(delRow);\n        recordDeleted_(dId, dKind);\n        out = { ok: true, action: 'delete', kind: dKind, id: dId, existed: delRow > 0, counts: countAll_() };\n      } else {\n        out = { ok: false, error: 'UNKNOWN_ACTION', message: '알 수 없는 action 입니다: ' + action };\n      }\n    } finally {\n      lock.releaseLock();\n    }\n  } catch (err) {\n    out = { ok: false, error: 'SERVER_ERROR', message: errorMessage_(err) };\n  }\n  return jsonOut_(out);\n}\n\n/** 편집기에서 직접 실행해 보는 연결 확인용 함수 */\nfunction testConnection() {\n  var ss = getSS_();\n  var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));\n  var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));\n  var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));\n  Logger.log('두 가족 여행 기록실 DB: ' + ss.getName() + ' / 여행 ' + trips.length + ' · 스팟 ' + spots.length + ' · 썰 ' + episodes.length + ' / PIN 사용: ' + (SCRIPT_PIN !== ''));\n  return { trips: trips.length, spots: spots.length, episodes: episodes.length };\n}\n\n/* ============================ 응답 도우미 ============================ */\n\nfunction jsonOut_(obj, callback) {\n  var json = JSON.stringify(obj);\n  if (callback && /^[A-Za-z_$][0-9A-Za-z_$.]*$/.test(callback)) {\n    return ContentService.createTextOutput(callback + '(' + json + ');')\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction parseBody_(e) {\n  var body = {};\n  try {\n    if (e && e.postData && e.postData.contents) {\n      body = JSON.parse(e.postData.contents);\n    }\n  } catch (err) {\n    body = {};\n  }\n  if (e && e.parameter) {\n    for (var k in e.parameter) {\n      if (Object.prototype.hasOwnProperty.call(e.parameter, k) && body[k] === undefined) {\n        body[k] = e.parameter[k];\n      }\n    }\n  }\n  return body || {};\n}\n\nfunction errorMessage_(err) {\n  if (!err) return '알 수 없는 오류';\n  return String(err.message || err);\n}\n\n/* ============================ 시트 접근 ============================ */\n\nfunction getSS_() {\n  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  var props = PropertiesService.getScriptProperties();\n  var savedId = props.getProperty('AUTO_SS_ID');\n  if (savedId) {\n    try {\n      return SpreadsheetApp.openById(savedId);\n    } catch (e) {\n      // 삭제됐거나 접근 불가하면 새로 생성\n    }\n  }\n  ss = SpreadsheetApp.create('두 가족 여행 기록실 DB');\n  props.setProperty('AUTO_SS_ID', ss.getId());\n  return ss;\n}\n\nfunction normalizeKind_(kind) {\n  var k = String(kind || '').toLowerCase();\n  if (k === 'trip' || k === 'trips') return 'trip';\n  if (k === 'spot' || k === 'spots') return 'spot';\n  if (k === 'episode' || k === 'episodes') return 'episode';\n  throw new Error('알 수 없는 기록 종류입니다: ' + kind);\n}\n\nfunction sheetNameFor_(kind) {\n  if (kind === 'trip') return TRIPS_SHEET;\n  if (kind === 'spot') return SPOTS_SHEET;\n  return EPISODES_SHEET;\n}\n\nfunction headersFor_(kind) {\n  if (kind === 'trip') return TRIP_HEADERS;\n  if (kind === 'spot') return SPOT_HEADERS;\n  return EPISODE_HEADERS;\n}\n\nvar COL_WIDTHS = {\n  trip: [110, 200, 96, 96, 62, 90, 110, 90, 220, 320, 140, 62, 320, 150, 320],\n  spot: [110, 110, 80, 170, 110, 60, 280, 200, 70, 150],\n  episode: [110, 110, 100, 84, 380, 96, 150]\n};\n\nfunction ensureSheet_(name, headers, kind) {\n  var ss = getSS_();\n  var sh = ss.getSheetByName(name);\n  if (sh) {\n    // 헤더 줄이 비어 있으면 채워 넣고, 기존 시트에 새 컬럼(coverPhoto 등)이\n    // 추가됐으면 빈 헤더 칸을 자동으로 메워 이전 시트와도 호환되게 한다.\n    try {\n      var lastCol = sh.getLastColumn();\n      var width = Math.max(lastCol < 1 ? 1 : lastCol, headers.length);\n      var haveRow = sh.getRange(1, 1, 1, width).getValues()[0] || [];\n      var first = haveRow[0] === undefined || haveRow[0] === null ? '' : String(haveRow[0]).trim();\n      if (first === '') {\n        sh.getRange(1, 1, 1, headers.length).setValues([headers])\n          .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n      } else {\n        for (var c = 1; c < headers.length; c++) {\n          var cur = haveRow[c] === undefined || haveRow[c] === null ? '' : String(haveRow[c]).trim();\n          if (!cur) {\n            sh.getRange(1, c + 1).setValue(headers[c])\n              .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n          }\n        }\n      }\n    } catch (e) {}\n    return sh;\n  }\n\n  sh = ss.insertSheet(name);\n  sh.getRange(1, 1, 1, headers.length).setValues([headers])\n    .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n  sh.setFrozenRows(1);\n  try {\n    var widths = COL_WIDTHS[kind] || [];\n    for (var i = 0; i < widths.length; i++) sh.setColumnWidth(i + 1, widths[i]);\n    sh.getRange('A:A').setNumberFormat('@');\n    if (kind === 'trip') {\n      sh.getRange('C:D').setNumberFormat('@');\n    } else if (kind === 'episode') {\n      sh.getRange('F:F').setNumberFormat('@');\n    }\n  } catch (fmtErr) { /* 서식 실패는 무시 */ }\n  return sh;\n}\n\nfunction getDeletedSheet_() {\n  var ss = getSS_();\n  var sh = ss.getSheetByName(DELETED_SHEET);\n  if (sh) return sh;\n  sh = ss.insertSheet(DELETED_SHEET);\n  sh.getRange(1, 1, 1, DEL_HEADERS.length).setValues([DEL_HEADERS])\n    .setBackground('#E86F68').setFontColor('#FFF8F4').setFontWeight('bold');\n  sh.setFrozenRows(1);\n  try {\n    sh.setColumnWidth(1, 130);\n    sh.setColumnWidth(2, 90);\n    sh.setColumnWidth(3, 150);\n  } catch (e) {}\n  return sh;\n}\n\nfunction countAll_() {\n  var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));\n  var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));\n  var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));\n  return { trips: trips.length, spots: spots.length, episodes: episodes.length };\n}\n\nfunction readRows_(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();\n}\n\nfunction readTrips_(sh) {\n  var vals = readRows_(sh);\n  var out = [];\n  for (var i = 0; i < vals.length; i++) {\n    var row = vals[i];\n    if (String(row[0]).trim() === '' && String(row[1]).trim() === '') continue;\n    var trip = rowToTrip_(row);\n    if (!trip.title) continue;\n    if (!trip.id) {\n      trip.id = newId_('t');\n      try { sh.getRange(i + 2, 1).setValue(trip.id); } catch (setErr) {}\n    }\n    out.push(trip);\n  }\n  return out;\n}\n\nfunction readSpots_(sh) {\n  var vals = readRows_(sh);\n  var out = [];\n  for (var i = 0; i < vals.length; i++) {\n    var row = vals[i];\n    if (String(row[0]).trim() === '' && String(row[3]).trim() === '') continue;\n    var spot = rowToSpot_(row);\n    if (!spot.name) continue;\n    if (!spot.id) {\n      spot.id = newId_('s');\n      try { sh.getRange(i + 2, 1).setValue(spot.id); } catch (setErr) {}\n    }\n    out.push(spot);\n  }\n  return out;\n}\n\nfunction readEpisodes_(sh) {\n  var vals = readRows_(sh);\n  var out = [];\n  for (var i = 0; i < vals.length; i++) {\n    var row = vals[i];\n    if (String(row[0]).trim() === '' && String(row[4]).trim() === '') continue;\n    var ep = rowToEpisode_(row);\n    if (!ep.text) continue;\n    if (!ep.id) {\n      ep.id = newId_('e');\n      try { sh.getRange(i + 2, 1).setValue(ep.id); } catch (setErr) {}\n    }\n    out.push(ep);\n  }\n  return out;\n}\n\nfunction findRowById_(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return -1;\n  var ids = sh.getRange(2, 1, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]).trim() === String(id)) return i + 2;\n  }\n  return -1;\n}\n\nfunction readDeleted_() {\n  var sh = getDeletedSheet_();\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  var vals = sh.getRange(2, 1, last - 1, 3).getValues();\n  var out = [];\n  var seen = {};\n  for (var i = 0; i < vals.length; i++) {\n    var id = String(vals[i][0]).trim();\n    var kind = String(vals[i][1]).trim();\n    if (!id || !kind) continue;\n    var key = kind + '|' + id;\n    if (seen[key]) continue;\n    seen[key] = true;\n    out.push({ id: id, kind: kind, deletedAt: Number(vals[i][2]) || 1 });\n  }\n  return out;\n}\n\nfunction recordDeleted_(id, kind) {\n  var sh = getDeletedSheet_();\n  var last = sh.getLastRow();\n  if (last >= 2) {\n    var vals = sh.getRange(2, 1, last - 1, 2).getValues();\n    for (var i = 0; i < vals.length; i++) {\n      if (String(vals[i][0]).trim() === String(id) && String(vals[i][1]).trim() === String(kind)) return;\n    }\n  }\n  sh.getRange(sh.getLastRow() + 1, 1, 1, 3).setValues([[String(id), String(kind), Date.now()]]);\n}\n\n/* ============================ 직렬화 / 정규화 ============================ */\n\nfunction newId_(prefix) {\n  return prefix + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36);\n}\n\nfunction pad2_(n) {\n  n = String(n);\n  return n.length < 2 ? '0' + n : n;\n}\n\nfunction toDateStr_(v) {\n  if (v instanceof Date) {\n    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');\n  }\n  var s = String(v === undefined || v === null ? '' : v).trim();\n  var m = s.match(/^(\\d{4})[.\\-\\/]\\s?(\\d{1,2})[.\\-\\/]\\s?(\\d{1,2})/);\n  if (m) return m[1] + '-' + pad2_(m[2]) + '-' + pad2_(m[3]);\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return s;\n  return '';\n}\n\nfunction toBool_(v) {\n  if (v === true) return true;\n  var s = String(v === undefined || v === null ? '' : v).trim().toLowerCase();\n  return s === 'true' || s === 'y' || s === '1' || s === 'yes' || s === '예' || s === 'on';\n}\n\nfunction toNum_(v, fallback) {\n  var n = Number(v);\n  return isFinite(n) ? n : fallback;\n}\n\nfunction oneOf_(v, list, fallback) {\n  var s = String(v === undefined || v === null ? '' : v).trim();\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] === s) return s;\n  }\n  return fallback;\n}\n\nfunction parseMembers_(v) {\n  var list = [];\n  if (Object.prototype.toString.call(v) === '[object Array]') {\n    list = v;\n  } else {\n    list = String(v === undefined || v === null ? '' : v).split(/[,，]/);\n  }\n  var out = [];\n  var seen = {};\n  for (var i = 0; i < list.length; i++) {\n    var name = String(list[i] === undefined || list[i] === null ? '' : list[i]).trim();\n    if (!name || seen[name]) continue;\n    seen[name] = true;\n    out.push(name);\n  }\n  return out;\n}\n\nfunction normalizeExpense_(x) {\n  x = x || {};\n  var amount = toNum_(x.amount, 0);\n  if (amount < 0) amount = 0;\n  return {\n    id: String(x.id || '').trim() || newId_('x'),\n    category: oneOf_(x.category, EXPENSE_CATEGORIES, '기타'),\n    label: String(x.label || '').trim(),\n    amount: Math.round(amount),\n    payer: String(x.payer || '').trim()\n  };\n}\n\nfunction parseExpenses_(v) {\n  var list = v;\n  if (typeof v === 'string') {\n    var s = v.trim();\n    if (!s) return [];\n    try { list = JSON.parse(s); } catch (e) { list = []; }\n  }\n  if (Object.prototype.toString.call(list) !== '[object Array]') return [];\n  var out = [];\n  for (var i = 0; i < list.length; i++) {\n    var item = list[i];\n    if (!item || typeof item !== 'object') continue;\n    var ex = normalizeExpense_(item);\n    if (!ex.label && !ex.amount) continue;\n    out.push(ex);\n  }\n  return out;\n}\n\nfunction normalizeCoverPhoto_(v) {\n  var s = String(v === undefined || v === null ? '' : v).trim();\n  if (!s) return '';\n  // 이미지 data URL만 허용 (예: data:image/jpeg;base64,...)\n  if (!/^data:image\\/[a-z0-9.+-]+;base64,/i.test(s)) return '';\n  // 50,000자 셀 제한을 넘길 값은 잘린 이미지가 되지 않도록 아예 비운다\n  if (s.length > TRIP_COVER_MAX) return '';\n  return s;\n}\n\nfunction normalizeTrip_(r) {\n  r = r || {};\n  var startDate = toDateStr_(r.startDate);\n  var endDate = toDateStr_(r.endDate);\n  if (startDate && !endDate) endDate = startDate;\n  if (startDate && endDate && endDate < startDate) endDate = startDate;\n  var split = Math.round(toNum_(r.splitCount, 2));\n  if (split < 1) split = 1;\n  if (split > 20) split = 20;\n  var scope = oneOf_(r.scope, ['국내', '해외'], '국내');\n  return {\n    id: String(r.id || '').trim() || newId_('t'),\n    title: String(r.title || '').trim(),\n    startDate: startDate,\n    endDate: endDate,\n    scope: scope,\n    country: scope === '해외' ? String(r.country || '').trim() : '',\n    city: String(r.city || '').trim(),\n    category: oneOf_(r.category, TRIP_CATEGORIES, '가족여행'),\n    members: parseMembers_(r.members),\n    summary: String(r.summary || '').trim(),\n    highlight: String(r.highlight || '').trim(),\n    splitCount: split,\n    expenses: parseExpenses_(r.expenses),\n    coverPhoto: normalizeCoverPhoto_(r.coverPhoto),\n    updatedAt: Number(r.updatedAt) || Date.now()\n  };\n}\n\nfunction normalizeSpot_(r) {\n  r = r || {};\n  var rating = Math.round(toNum_(r.rating, 0));\n  if (rating < 0) rating = 0;\n  if (rating > 5) rating = 5;\n  return {\n    id: String(r.id || '').trim() || newId_('s'),\n    tripId: String(r.tripId || '').trim(),\n    type: oneOf_(r.type, SPOT_TYPES, '맛집'),\n    name: String(r.name || '').trim(),\n    city: String(r.city || '').trim(),\n    rating: rating,\n    review: String(r.review || '').trim(),\n    tip: String(r.tip || '').trim(),\n    revisit: toBool_(r.revisit),\n    updatedAt: Number(r.updatedAt) || Date.now()\n  };\n}\n\nfunction normalizeEpisode_(r) {\n  r = r || {};\n  var date = toDateStr_(r.date);\n  return {\n    id: String(r.id || '').trim() || newId_('e'),\n    tripId: String(r.tripId || '').trim(),\n    speaker: String(r.speaker || '').trim(),\n    category: oneOf_(r.category, EPISODE_CATEGORIES, '레전드'),\n    text: String(r.text || '').trim(),\n    date: date,\n    updatedAt: Number(r.updatedAt) || Date.now()\n  };\n}\n\nfunction normalizeItem_(kind, item) {\n  if (kind === 'trip') return normalizeTrip_(item);\n  if (kind === 'spot') return normalizeSpot_(item);\n  return normalizeEpisode_(item);\n}\n\nfunction itemToRow_(kind, item) {\n  if (kind === 'trip') {\n    return [\n      item.id,\n      item.title,\n      item.startDate,\n      item.endDate,\n      item.scope,\n      item.country || '',\n      item.city || '',\n      item.category,\n      (item.members || []).join(', '),\n      item.summary || '',\n      item.highlight || '',\n      item.splitCount || 2,\n      JSON.stringify(item.expenses || []),\n      Number(item.updatedAt) || Date.now(),\n      normalizeCoverPhoto_(item.coverPhoto)\n    ];\n  }\n  if (kind === 'spot') {\n    return [\n      item.id,\n      item.tripId || '',\n      item.type,\n      item.name,\n      item.city || '',\n      item.rating || 0,\n      item.review || '',\n      item.tip || '',\n      item.revisit ? 'Y' : '',\n      Number(item.updatedAt) || Date.now()\n    ];\n  }\n  return [\n    item.id,\n    item.tripId || '',\n    item.speaker || '',\n    item.category,\n    item.text,\n    item.date || '',\n    Number(item.updatedAt) || Date.now()\n  ];\n}\n\nfunction rowToTrip_(row) {\n  var scope = oneOf_(row[4], ['국내', '해외'], '국내');\n  return {\n    id: String(row[0] === undefined || row[0] === null ? '' : row[0]).trim(),\n    title: String(row[1] === undefined || row[1] === null ? '' : row[1]).trim(),\n    startDate: toDateStr_(row[2]),\n    endDate: toDateStr_(row[3]),\n    scope: scope,\n    country: String(row[5] === undefined || row[5] === null ? '' : row[5]).trim(),\n    city: String(row[6] === undefined || row[6] === null ? '' : row[6]).trim(),\n    category: oneOf_(row[7], TRIP_CATEGORIES, '가족여행'),\n    members: parseMembers_(row[8]),\n    summary: String(row[9] === undefined || row[9] === null ? '' : row[9]).trim(),\n    highlight: String(row[10] === undefined || row[10] === null ? '' : row[10]).trim(),\n    splitCount: Math.max(1, Math.round(toNum_(row[11], 2))),\n    expenses: parseExpenses_(row[12]),\n    updatedAt: Number(row[13]) || Date.now(),\n    coverPhoto: normalizeCoverPhoto_(row[14])\n  };\n}\n\nfunction rowToSpot_(row) {\n  var rating = Math.round(toNum_(row[5], 0));\n  if (rating < 0) rating = 0;\n  if (rating > 5) rating = 5;\n  return {\n    id: String(row[0] === undefined || row[0] === null ? '' : row[0]).trim(),\n    tripId: String(row[1] === undefined || row[1] === null ? '' : row[1]).trim(),\n    type: oneOf_(row[2], SPOT_TYPES, '맛집'),\n    name: String(row[3] === undefined || row[3] === null ? '' : row[3]).trim(),\n    city: String(row[4] === undefined || row[4] === null ? '' : row[4]).trim(),\n    rating: rating,\n    review: String(row[6] === undefined || row[6] === null ? '' : row[6]).trim(),\n    tip: String(row[7] === undefined || row[7] === null ? '' : row[7]).trim(),\n    revisit: toBool_(row[8]),\n    updatedAt: Number(row[9]) || Date.now()\n  };\n}\n\nfunction rowToEpisode_(row) {\n  return {\n    id: String(row[0] === undefined || row[0] === null ? '' : row[0]).trim(),\n    tripId: String(row[1] === undefined || row[1] === null ? '' : row[1]).trim(),\n    speaker: String(row[2] === undefined || row[2] === null ? '' : row[2]).trim(),\n    category: oneOf_(row[3], EPISODE_CATEGORIES, '레전드'),\n    text: String(row[4] === undefined || row[4] === null ? '' : row[4]).trim(),\n    date: toDateStr_(row[5]),\n    updatedAt: Number(row[6]) || Date.now()\n  };\n}\n";
 
   var STORE = {
     trips: 'ftrip_trips_v1',
@@ -870,6 +925,14 @@ details.guide[open] summary::after{content:'▴'}
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var SAMPLE_PREFIX = 'sample-';
 
+  /* 대표사진(data URL) 자동 압축 설정 — Google Sheets 셀당 50,000자 제한에서 안전하게 떨어뜨린다 */
+  var COVER_TARGET_LEN = 42000;   // 압축 목표: data URL 길이 <= 42,000자
+  var COVER_HARD_MAX = 49000;     // 어떤 경우에도 넘기지 않을 상한 (Sheets 여유분 포함)
+  var COVER_QUALITIES = [0.72, 0.60, 0.50, 0.40, 0.32];
+  var COVER_WIDTHS = [720, 560, 440, 320];   // 한 번 실패하면 점점 좁혀 다시 시도
+  var COVER_ASPECT = 16 / 10;     // 매거진 커버 비율 (가운데 크롭)
+  var COVER_PREFIX_RE = /^data:image\/[a-z0-9.+-]+;base64,/i;
+
   var state = {
     trips: [],
     spots: [],
@@ -892,7 +955,9 @@ details.guide[open] summary::after{content:'▴'}
     importInfo: null,
     filters: { tripYear: '전체', tripScope: '전체', tripQuery: '', spotType: '전체', spotRate: 0, spotRevisit: false, spotQuery: '', taleCat: '전체', taleQuery: '' },
     sync: { busy: false, status: 'idle', message: '' },
-    lastAutoTry: 0
+    lastAutoTry: 0,
+    lightboxOpen: false,
+    draftWarned: false
   };
   var themePref = '';
   var toastTimer = null;
@@ -1052,6 +1117,21 @@ details.guide[open] summary::after{content:'▴'}
     });
     return out;
   }
+  function normCoverPhoto(v) {
+    var s = String(v === undefined || v === null ? '' : v).trim();
+    if (!s) return '';
+    if (!COVER_PREFIX_RE.test(s)) return '';
+    if (s.length > COVER_HARD_MAX) return '';
+    return s;
+  }
+  function coverSizeLabel(dataUrl) {
+    var s = String(dataUrl || '');
+    var comma = s.indexOf(',');
+    var b64 = comma >= 0 ? s.slice(comma + 1) : s;
+    var kb = Math.round(b64.length * 3 / 4) / 1024;
+    if (kb < 10) return (Math.round(kb * 10) / 10) + 'KB';
+    return Math.round(kb) + 'KB';
+  }
   function normalizeTrip(r) {
     if (!r || typeof r !== 'object') return null;
     var startDate = normDate(r.startDate);
@@ -1078,6 +1158,7 @@ details.guide[open] summary::after{content:'▴'}
       highlight: String(r.highlight || '').trim(),
       splitCount: split,
       expenses: parseExpenses(r.expenses),
+      coverPhoto: normCoverPhoto(r.coverPhoto),
       updatedAt: Number(r.updatedAt) || Date.now()
     };
   }
@@ -1154,10 +1235,10 @@ details.guide[open] summary::after{content:'▴'}
 
   /* ============================ persistence ============================ */
 
-  function persistTrips() { lsSet(STORE.trips, state.trips); }
-  function persistSpots() { lsSet(STORE.spots, state.spots); }
-  function persistEpisodes() { lsSet(STORE.episodes, state.episodes); }
-  function persistSettings() { lsSet(STORE.settings, state.settings); }
+  function persistTrips() { return lsSet(STORE.trips, state.trips); }
+  function persistSpots() { return lsSet(STORE.spots, state.spots); }
+  function persistEpisodes() { return lsSet(STORE.episodes, state.episodes); }
+  function persistSettings() { return lsSet(STORE.settings, state.settings); }
   function persistTombstones() {
     ['trip', 'spot', 'episode'].forEach(function (kind) {
       var map = state.tombstones[kind] || {};
@@ -1385,7 +1466,12 @@ details.guide[open] summary::after{content:'▴'}
     var dur = durationLabel(tripNights(t));
     var ym = t.startDate ? fmtDate(t.startDate).slice(0, 7) : '날짜 미정';
     var scopeCls = t.scope === '해외' ? 'overseas' : 'domestic';
-    var h = '<button type="button" class="trip-card ' + scopeCls + '" data-action="trip-open" data-id="' + esc(t.id) + '">';
+    var cover = t.coverPhoto || '';
+    var h = '<button type="button" class="trip-card ' + scopeCls + (cover ? ' has-cover' : '') + '" data-action="trip-open" data-id="' + esc(t.id) + '">';
+    if (cover) {
+      h += '<div class="tc-cover"><img src="' + esc(cover) + '" alt="' + esc(t.title) + ' 대표사진" loading="lazy" decoding="async"></div>';
+      h += '<div class="tc-body">';
+    }
     h += '<div class="tc-top">';
     h += '<span class="tc-date">' + esc(ym) + ' · ' + esc(dur) + '</span>';
     h += '<span class="tc-chev" aria-hidden="true">›</span>';
@@ -1411,6 +1497,7 @@ details.guide[open] summary::after{content:'▴'}
     h += '<span class="tc-stat">💬 썰 <b>' + eps + '</b></span>';
     h += '<span class="tc-stat">💰 경비 <b>' + (exp > 0 ? fmtKRW(exp) : '-') + '</b></span>';
     h += '</div>';
+    if (cover) h += '</div>';
     h += '</button>';
     return h;
   }
@@ -1875,6 +1962,11 @@ details.guide[open] summary::after{content:'▴'}
 
     // hero (airy magazine cover header)
     h += '<section class="detail-hero ' + (t.scope === '해외' ? 'overseas' : 'domestic') + '">';
+    if (t.coverPhoto) {
+      h += '<button type="button" class="dh-cover" data-action="cover-zoom" data-id="' + esc(t.id) + '" aria-label="대표사진 크게 보기">' +
+        '<img src="' + esc(t.coverPhoto) + '" alt="' + esc(t.title) + ' 대표사진">' +
+        '<span class="dh-cover-hint">🔍 크게 보기</span></button>';
+    }
     h += '<div class="dh-tags">' +
       '<span class="tag ' + (CAT_COLOR[t.category] || 'slate') + '">' + (CAT_EMOJI[t.category] || '🎈') + ' ' + esc(t.category) + '</span>' +
       '<span class="tag ' + (t.scope === '해외' ? 'sky' : 'sage') + '">' + (t.scope === '해외' ? '✈️ 해외' : '🇰🇷 국내') + '</span>' +
@@ -1963,6 +2055,7 @@ details.guide[open] summary::after{content:'▴'}
   }
 
   function closeTripDetail() {
+    if (state.lightboxOpen) closeLightbox();
     state.detailTripId = null;
     var wrap = $('tripDetail');
     if (wrap) { wrap.hidden = true; wrap.innerHTML = ''; }
@@ -2080,7 +2173,8 @@ details.guide[open] summary::after{content:'▴'}
     if (kind === 'trip') {
       return {
         title: '', startDate: today, endDate: today, scope: '국내', country: '', city: '',
-        category: '가족여행', members: state.settings.members.slice(), summary: '', highlight: '', splitCount: 2
+        category: '가족여행', members: state.settings.members.slice(), summary: '', highlight: '', splitCount: 2,
+        coverPhoto: ''
       };
     }
     if (kind === 'spot') {
@@ -2098,7 +2192,8 @@ details.guide[open] summary::after{content:'▴'}
         title: item.title, startDate: item.startDate, endDate: item.endDate, scope: item.scope,
         country: item.country || '', city: item.city || '', category: item.category,
         members: (item.members || []).slice(), summary: item.summary || '', highlight: item.highlight || '',
-        splitCount: item.splitCount || 2, expenses: (item.expenses || []).map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { c[k] = x[k]; }); return c; })
+        splitCount: item.splitCount || 2, expenses: (item.expenses || []).map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { c[k] = x[k]; }); return c; }),
+        coverPhoto: item.coverPhoto || ''
       };
     }
     if (kind === 'spot') {
@@ -2168,13 +2263,14 @@ details.guide[open] summary::after{content:'▴'}
     var wrap = $('editor');
     if (wrap) wrap.hidden = true;
     state.editor = null;
+    state.draftWarned = false;
     if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; }
     lsRemove(STORE.draft);
     updateBodyLock();
   }
 
   function updateBodyLock() {
-    var lock = !!(state.editor || state.detailTripId);
+    var lock = !!(state.editor || state.detailTripId || state.lightboxOpen);
     document.body.classList.toggle('lock', lock);
   }
 
@@ -2183,7 +2279,12 @@ details.guide[open] summary::after{content:'▴'}
     draftTimer = setTimeout(function () {
       draftTimer = null;
       if (!state.editor) return;
-      lsSet(STORE.draft, { kind: state.editor.kind, id: state.editor.id, data: state.editor.data, at: Date.now() });
+      var ok = lsSet(STORE.draft, { kind: state.editor.kind, id: state.editor.id, data: state.editor.data, at: Date.now() });
+      if (ok) { state.draftWarned = false; }
+      else if (!state.draftWarned) {
+        state.draftWarned = true;
+        toast('⚠️ 임시 저장 공간이 부족해요 · 사진을 바꾸거나 지우고 저장해 주세요', true);
+      }
     }, 250);
   }
 
@@ -2204,6 +2305,34 @@ details.guide[open] summary::after{content:'▴'}
     var h = '';
     if (kind === 'trip') {
       var nights = Math.max(0, diffDays(d.startDate, d.endDate || d.startDate));
+      // 대표사진 피커 (인스타그램 / Triple 매거진 커버)
+      h += '<div class="field" id="edCoverField">';
+      h += '<div class="field-label">📷 대표사진 <span class="field-opt">선택 · 매거진 커버처럼 보여요</span></div>';
+      if (d.coverPhoto) {
+        h += '<div class="cover-preview" id="edCoverPreview">' +
+          '<img src="' + esc(d.coverPhoto) + '" alt="대표사진 미리보기">' +
+          '<div class="cover-preview-btns">' +
+          '<button type="button" class="cover-pill" data-action="cover-pick">사진 변경</button>' +
+          '<button type="button" class="cover-pill danger" data-action="cover-remove">사진 삭제</button>' +
+          '</div></div>';
+      } else {
+        h += '<button type="button" class="cover-drop" data-action="cover-pick" aria-label="대표사진 올리기">' +
+          '<span class="cover-drop-ico" aria-hidden="true">📷</span>' +
+          '<span class="cover-drop-main">대표사진 올리기</span>' +
+          '<span class="cover-drop-sub">(선택 · 자동 용량 최적화)</span>' +
+          '</button>';
+      }
+      h += '<input type="file" id="edCoverFile" accept="image/*" hidden>';
+      var coverNote = '';
+      if (ed.coverBusy) coverNote = '사진을 최적화하고 있어요…';
+      else if (ed.coverNote) coverNote = ed.coverNote;
+      else if (d.coverPhoto) coverNote = '현재 대표사진 · 약 ' + coverSizeLabel(d.coverPhoto);
+      if (coverNote) {
+        h += '<div class="cover-status" id="edCoverStatus" role="status">' +
+          (ed.coverBusy ? '<span class="cover-busy" aria-hidden="true"></span>' : '✨ ') + esc(coverNote) + '</div>';
+      }
+      h += '<p class="field-hint">가로 사진이 가장 예쁘게 보여요 · 자동으로 16:10 크롭 + JPEG 압축으로 용량을 줄여요.</p>';
+      h += '</div>';
       h += '<div class="field"><label class="field-label" for="edTitle">여행 이름 <span class="req">필수</span></label>' +
         '<input class="input" id="edTitle" type="text" data-ef="title" value="' + esc(d.title) + '" placeholder="예: 강릉 1박 2일" maxlength="40" autocomplete="off"></div>';
       h += '<div class="field"><div class="field-label">다녀온 날짜 <span class="req">필수</span><span class="field-count" id="edDurPreview">🌙 ' + esc(durationLabel(nights)) + '</span></div>' +
@@ -2377,13 +2506,164 @@ details.guide[open] summary::after{content:'▴'}
     if (el) el.textContent = '🌙 ' + durationLabel(nights);
   }
 
+  /* ============================ cover photo (대표사진) ============================ */
+
+  function requestCoverPick() {
+    var inp = $('edCoverFile');
+    if (inp) { try { inp.click(); } catch (e) {} }
+  }
+
+  function removeCoverPhoto() {
+    var ed = state.editor;
+    if (!ed) return;
+    ed.data.coverPhoto = '';
+    ed.coverNote = '';
+    ed.coverBusy = false;
+    renderEditor();
+    saveDraftSoon();
+    toast('대표사진을 삭제했어요');
+  }
+
+  function loadCoverViaImage(file) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error('사진 파일을 읽지 못했어요')); };
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            resolve({ src: img, w: img.naturalWidth || img.width || 0, h: img.naturalHeight || img.height || 0, close: null });
+          };
+          img.onerror = function () { reject(new Error('이미지를 열지 못했어요 (지원하지 않는 형식)')); };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      } catch (e) { reject(e); }
+    });
+  }
+
+  /** EXIF 회전 정보를 살리는 createImageBitmap 우선, 불가하면 Image + FileReader 폴백 */
+  function loadCoverBitmap(file) {
+    return new Promise(function (resolve, reject) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+            resolve({
+              src: bmp, w: bmp.width || 0, h: bmp.height || 0,
+              close: function () { try { if (bmp && bmp.close) bmp.close(); } catch (e) {} }
+            });
+          }, function () { loadCoverViaImage(file).then(resolve, reject); });
+          return;
+        } catch (e) { /* 아래 Image 폴백으로 */ }
+      }
+      loadCoverViaImage(file).then(resolve, reject);
+    });
+  }
+
+  /** 가운데 16:10 크롭 → widthpx로 축소 → 품질을 낮춰가며 JPEG 인코딩 */
+  function encodeCoverAtWidth(src, sw, sh, width) {
+    var cw = sw, ch = Math.round(sw / COVER_ASPECT);
+    if (ch > sh) { ch = sh; cw = Math.round(sh * COVER_ASPECT); }
+    var sx = Math.round((sw - cw) / 2), sy = Math.round((sh - ch) / 2);
+    var outW = Math.max(1, Math.round(width)), outH = Math.max(1, Math.round(outW / COVER_ASPECT));
+    var canvas = document.createElement('canvas');
+    canvas.width = outW; canvas.height = outH;
+    var ctx = canvas.getContext ? canvas.getContext('2d') : null;
+    if (!ctx) return '';
+    try { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, outW, outH); } catch (e) {}
+    try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    ctx.drawImage(src, sx, sy, cw, ch, 0, 0, outW, outH);
+    var last = '';
+    for (var i = 0; i < COVER_QUALITIES.length; i++) {
+      var d = canvas.toDataURL('image/jpeg', COVER_QUALITIES[i]);
+      if (!d || d.indexOf('data:image/jpeg') !== 0) continue;
+      last = d;
+      if (d.length <= COVER_TARGET_LEN) return d;
+    }
+    return last;
+  }
+
+  function optimizeCoverFile(file) {
+    return loadCoverBitmap(file).then(function (im) {
+      try {
+        if (!im.w || !im.h) throw new Error('이미지 크기를 읽지 못했어요');
+        var smallest = '';
+        for (var i = 0; i < COVER_WIDTHS.length; i++) {
+          var d = encodeCoverAtWidth(im.src, im.w, im.h, COVER_WIDTHS[i]);
+          if (!d) continue;
+          smallest = d;
+          if (d.length <= COVER_TARGET_LEN) return d;
+        }
+        if (smallest && smallest.length <= COVER_HARD_MAX) return smallest;
+        throw new Error('사진 용량을 줄이지 못했어요');
+      } finally {
+        if (im && im.close) im.close();
+      }
+    });
+  }
+
+  function onCoverFilePicked(input) {
+    var file = input && input.files && input.files[0] ? input.files[0] : null;
+    try { input.value = ''; } catch (e) {}
+    if (!file) return;
+    var ed = state.editor;
+    if (!ed || ed.kind !== 'trip') return;
+    if (file.type && String(file.type).indexOf('image/') !== 0) {
+      toast('이미지 파일만 대표사진으로 올릴 수 있어요 📷', true);
+      return;
+    }
+    ed.coverBusy = true;
+    ed.coverNote = '';
+    renderEditor();
+    optimizeCoverFile(file).then(function (dataUrl) {
+      if (state.editor !== ed) return;
+      ed.coverBusy = false;
+      ed.data.coverPhoto = dataUrl;
+      ed.coverNote = '최적화 완료 · 약 ' + coverSizeLabel(dataUrl);
+      renderEditor();
+      saveDraftSoon();
+      hideEditorError();
+    }, function (err) {
+      if (state.editor !== ed) return;
+      ed.coverBusy = false;
+      ed.coverNote = '';
+      renderEditor();
+      toast('사진을 올리지 못했어요 · ' + ((err && err.message) || '다시 시도해 주세요'), true);
+    });
+  }
+
+  function openLightbox(photo, title) {
+    var box = $('coverLightbox');
+    var img = $('coverLightboxImg');
+    if (!box || !img || !photo) return;
+    img.setAttribute('src', photo);
+    img.setAttribute('alt', String(title || '여행') + ' 대표사진 크게 보기');
+    box.hidden = false;
+    state.lightboxOpen = true;
+    updateBodyLock();
+  }
+
+  function closeLightbox() {
+    var box = $('coverLightbox');
+    var img = $('coverLightboxImg');
+    if (img) img.removeAttribute('src');
+    if (box) box.hidden = true;
+    state.lightboxOpen = false;
+    updateBodyLock();
+  }
+
   /* ============================ save / delete actions ============================ */
 
   function upsertTrip(trip) {
     var i = -1;
     for (var k = 0; k < state.trips.length; k++) if (state.trips[k].id === trip.id) { i = k; break; }
+    var prev = i >= 0 ? state.trips[i] : null;
     if (i >= 0) state.trips[i] = trip; else state.trips.push(trip);
-    persistTrips();
+    if (!persistTrips()) {
+      if (i >= 0) state.trips[i] = prev; else state.trips.pop();
+      return false;
+    }
+    return true;
   }
 
   function saveEditor() {
@@ -2403,9 +2683,13 @@ details.guide[open] summary::after{content:'▴'}
         title: d.title, startDate: d.startDate, endDate: d.endDate || d.startDate,
         scope: d.scope, country: d.scope === '해외' ? d.country : '', city: d.city,
         category: d.category, members: d.members, summary: d.summary, highlight: d.highlight,
-        splitCount: prev ? prev.splitCount : 2, expenses: prev ? prev.expenses : [], updatedAt: now
+        splitCount: prev ? prev.splitCount : 2, expenses: prev ? prev.expenses : [],
+        coverPhoto: d.coverPhoto || '', updatedAt: now
       });
-      upsertTrip(trip);
+      if (!upsertTrip(trip)) {
+        showEditorError('이 기기 저장 공간이 부족해 저장하지 못했어요. 대표사진을 바꾸거나 삭제한 뒤 다시 저장해 주세요 🥺');
+        return;
+      }
       var wasEdit = !!ed.id;
       closeEditor();
       refreshView();
@@ -2829,6 +3113,8 @@ details.guide[open] summary::after{content:'▴'}
         if (sx.updatedAt > lx.updatedAt) { merged.push(sx); pulled++; return; }
         merged.push(lx);
         if (lx.updatedAt > sx.updatedAt) addOp({ action: 'save', kind: kind, item: lx });
+        // 시트에 대표사진이 빠져 있으면(예: 예전 Code.gs 배포 시점) 다음 동기화에 다시 올려 자동 복구
+        else if (kind === 'trip' && lx.coverPhoto && !sx.coverPhoto) addOp({ action: 'save', kind: kind, item: lx });
       });
       local.forEach(function (lx) {
         if (sheetMap[lx.id]) return;
@@ -3215,6 +3501,7 @@ details.guide[open] summary::after{content:'▴'}
     state.spots.forEach(function (s) { addTombstone('spot', s.id); ops.push({ action: 'delete', kind: 'spot', id: s.id }); });
     state.episodes.forEach(function (e) { addTombstone('episode', e.id); ops.push({ action: 'delete', kind: 'episode', id: e.id }); });
     state.trips = []; state.spots = []; state.episodes = [];
+    if (state.lightboxOpen) closeLightbox();
     state.detailTripId = null;
     var wrap = $('tripDetail');
     if (wrap) { wrap.hidden = true; wrap.innerHTML = ''; }
@@ -3324,6 +3611,14 @@ details.guide[open] summary::after{content:'▴'}
     if (act === 'theme-set') { setTheme(el.getAttribute('data-theme-value') || ''); return; }
 
     if (act === 'add-trip') { openEditor('trip', {}); return; }
+    if (act === 'cover-pick') { requestCoverPick(); return; }
+    if (act === 'cover-remove') { removeCoverPhoto(); return; }
+    if (act === 'cover-zoom') {
+      var cTrip = findTrip(el.getAttribute('data-id')) || (state.detailTripId ? findTrip(state.detailTripId) : null);
+      if (cTrip && cTrip.coverPhoto) openLightbox(cTrip.coverPhoto, cTrip.title);
+      return;
+    }
+    if (act === 'lightbox-close') { closeLightbox(); return; }
     if (act === 'trip-open') { openTripDetail(el.getAttribute('data-id')); return; }
     if (act === 'detail-close') { closeTripDetail(); return; }
     if (act === 'trip-edit') { openEditor('trip', { id: el.getAttribute('data-id') }); return; }
@@ -3523,6 +3818,7 @@ details.guide[open] summary::after{content:'▴'}
     if (!t || !t.getAttribute) return;
 
     if (t.id === 'importFile') { onImportFile(t); return; }
+    if (t.id === 'edCoverFile') { onCoverFilePicked(t); return; }
 
     if (t.id === 'subtitleInput') {
       state.settings.subtitle = String(t.value || '').trim() || DEFAULT_SUBTITLE;
@@ -3564,6 +3860,7 @@ details.guide[open] summary::after{content:'▴'}
 
   function handleKeydown(e) {
     if (e.key === 'Escape') {
+      if (state.lightboxOpen) { closeLightbox(); return; }
       if (state.editor) { closeEditor(); return; }
       if (state.confirm) { closeConfirm(); return; }
       if (state.detailTripId) { closeTripDetail(); return; }
