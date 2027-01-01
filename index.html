@@ -849,7 +849,7 @@ details.guide[open] summary::after{content:'▴'}
     settings: {
       subtitle: DEFAULT_SUBTITLE,
       members: DEFAULT_MEMBERS.slice(),
-      scriptUrl: '',
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbwhzbUV9qNmKmBLWtiHdczZi4QAKJKFNYRQppziX1W-9rLy-U6Jbt-U5sLo9ODk-Cfx/exec',
       pin: '',
       autoSync: true,
       lastSync: 0,
@@ -1186,6 +1186,11 @@ details.guide[open] summary::after{content:'▴'}
         }
       }
     } catch (e) {}
+    // 기본 공유 시트 웹 앱 URL 자동 적용 (비어 있는 기존 방문자 포함)
+    if (!state.settings.scriptUrl) {
+      state.settings.scriptUrl = 'https://script.google.com/macros/s/AKfycbwhzbUV9qNmKmBLWtiHdczZi4QAKJKFNYRQppziX1W-9rLy-U6Jbt-U5sLo9ODk-Cfx/exec';
+      persistSettings();
+    }
   }
 
   /* ============================ theme / hero ============================ */
