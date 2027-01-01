@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------
  * 이 스크립트는 따로 시트를 만들 필요 없이, 처음 실행될 때
  *   "두 가족 여행 기록실 DB" 스프레드시트를 자동으로 만들고
- *   TRIPS · SPOTS · EPISODES · DELETED 탭 4개를 자동으로 준비합니다.
+ *   TRIPS · SPOTS · EPISODES · DELETED · PHOTOS 탭 5개를 자동으로 준비합니다.
  *   (스프레드시트 ID는 ScriptProperties 의 AUTO_SS_ID 에 저장됩니다.)
  *
  * [설치 4단계]
@@ -31,10 +31,18 @@ var TRIPS_SHEET = 'TRIPS';
 var SPOTS_SHEET = 'SPOTS';
 var EPISODES_SHEET = 'EPISODES';
 var DELETED_SHEET = 'DELETED';
+var PHOTOS_SHEET = 'PHOTOS';
 
 var TRIP_HEADERS = ['id', 'title', 'startDate', 'endDate', 'scope', 'country', 'city', 'category', 'members', 'summary', 'highlight', 'splitCount', 'expenses', 'updatedAt', 'coverPhoto'];
-/** 대표사진(data URL) 셀 최대 길이 — Google Sheets 셀당 50,000자 제한에서 안전하게 남기는 여유분 */
+/** 예전 단일 셀 방식 대표사진의 최대 길이 — Google Sheets 셀당 50,000자 제한에서 안전하게 남기는 여유분 */
 var TRIP_COVER_MAX = 49000;
+/** HD 대표사진(data URL) 최대 길이 — PHOTOS 탭에 45,000자 청크로 나눠 저장한다 */
+var TRIP_PHOTO_MAX = 350000;
+/** PHOTOS 탭 한 칸에 담는 최대 글자 수 (셀당 50,000자 제한보다 5,000자 여유) */
+var PHOTO_CHUNK_SIZE = 45000;
+/** TRIPS.coverPhoto 칸에 남기는 표시 — 실제 사진은 PHOTOS 탭 청크에 있음을 뜻한다 */
+var PHOTO_MARKER = 'chunked';
+var PHOTO_HEADERS = ['tripId', 'chunkIdx', 'data', 'updatedAt'];
 var SPOT_HEADERS = ['id', 'tripId', 'type', 'name', 'city', 'rating', 'review', 'tip', 'revisit', 'updatedAt'];
 var EPISODE_HEADERS = ['id', 'tripId', 'speaker', 'category', 'text', 'date', 'updatedAt'];
 var DEL_HEADERS = ['id', 'kind', 'deletedAt'];
@@ -57,6 +65,14 @@ function doGet(e) {
       var trips = readTrips_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));
       var spots = readSpots_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));
       var episodes = readEpisodes_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));
+      // HD 대표사진은 PHOTOS 탭 청크에서 합쳐 붙인다. (청크가 없으면 TRIPS.coverPhoto의 예전 단일 셀 값 사용)
+      var photoMap = readPhotoMap_(ss);
+      for (var ti = 0; ti < trips.length; ti++) {
+        var tid = trips[ti].id;
+        if (tid && Object.prototype.hasOwnProperty.call(photoMap, tid) && photoMap[tid]) {
+          trips[ti].coverPhoto = photoMap[tid];
+        }
+      }
       out = {
         ok: true,
         app: '두 가족 여행 기록실',
@@ -66,6 +82,7 @@ function doGet(e) {
         deleted: readDeleted_(),
         counts: { trips: trips.length, spots: spots.length, episodes: episodes.length },
         pinRequired: SCRIPT_PIN !== '',
+        photoChunks: true,
         serverTime: Date.now()
       };
     } finally {
@@ -93,6 +110,7 @@ function doPost(e) {
         count: c.trips,
         pinRequired: SCRIPT_PIN !== '',
         pinOk: SCRIPT_PIN === '' || pinGiven === String(SCRIPT_PIN),
+        photoChunks: true,
         serverTime: Date.now()
       };
       return jsonOut_(out);
@@ -123,6 +141,13 @@ function doPost(e) {
         }
         item.updatedAt = Number(item.updatedAt) || Date.now();
 
+        if (kind === 'trip') {
+          // HD 대표사진은 PHOTOS 탭에 45,000자 이하 청크로 나눠 저장하고,
+          // TRIPS.coverPhoto 칸에는 작은 표시('chunked')만 남겨 50,000자 셀 제한을 절대 넘지 않는다.
+          // 사진이 비어 있으면 예전 청크를 지운다.
+          writePhotoChunks_(getSS_(), item.id, item.coverPhoto || '', item.updatedAt);
+        }
+
         var row = itemToRow_(kind, item);
         var rowNum = findRowById_(sh, item.id);
         if (rowNum > 0) {
@@ -138,8 +163,15 @@ function doPost(e) {
         var dSheet = ensureSheet_(sheetNameFor_(dKind), headersFor_(dKind), dKind);
         var delRow = findRowById_(dSheet, dId);
         if (delRow > 0) dSheet.deleteRow(delRow);
+        if (dKind === 'trip') {
+          var photoSh = ensureSheet_(PHOTOS_SHEET, PHOTO_HEADERS, 'photo');
+          clearPhotoChunks_(photoSh, dId);
+        }
         recordDeleted_(dId, dKind);
         out = { ok: true, action: 'delete', kind: dKind, id: dId, existed: delRow > 0, counts: countAll_() };
+      } else if (action === 'reset') {
+        var clearedRows = resetAllData_();
+        out = { ok: true, action: 'reset', cleared: clearedRows, counts: countAll_() };
       } else {
         out = { ok: false, error: 'UNKNOWN_ACTION', message: '알 수 없는 action 입니다: ' + action };
       }
@@ -240,7 +272,8 @@ function headersFor_(kind) {
 var COL_WIDTHS = {
   trip: [110, 200, 96, 96, 62, 90, 110, 90, 220, 320, 140, 62, 320, 150, 320],
   spot: [110, 110, 80, 170, 110, 60, 280, 200, 70, 150],
-  episode: [110, 110, 100, 84, 380, 96, 150]
+  episode: [110, 110, 100, 84, 380, 96, 150],
+  photo: [110, 70, 480, 150]
 };
 
 function ensureSheet_(name, headers, kind) {
@@ -408,6 +441,96 @@ function recordDeleted_(id, kind) {
   sh.getRange(sh.getLastRow() + 1, 1, 1, 3).setValues([[String(id), String(kind), Date.now()]]);
 }
 
+/* ============================ HD 대표사진(PHOTOS 청크) ============================ */
+
+/** tripId 의 PHOTOS 청크 줄을 모두 지운다 */
+function clearPhotoChunks_(sh, tripId) {
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  var removed = 0;
+  for (var i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0]).trim() === String(tripId)) {
+      sh.deleteRow(i + 2);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+/**
+ * 대표사진(data URL)을 PHOTO_CHUNK_SIZE(45,000자) 이하 청크로 나눠 PHOTOS 탭에 저장한다.
+ * 기존 청크는 먼저 지우고 새로 붙인다. dataUrl 이 비어 있으면 청크만 지운다.
+ * 반환값: 저장한 청크 개수.
+ */
+function writePhotoChunks_(ss, tripId, dataUrl, updatedAt) {
+  var id = String(tripId || '').trim();
+  if (!id) return 0;
+  var sh = ensureSheet_(PHOTOS_SHEET, PHOTO_HEADERS, 'photo');
+  var s = String(dataUrl === undefined || dataUrl === null ? '' : dataUrl);
+  // 350,000자를 넘는 값은 잘린 이미지가 되지 않도록 아예 저장하지 않는다
+  if (s.length > TRIP_PHOTO_MAX) s = '';
+  clearPhotoChunks_(sh, id);
+  if (!s) return 0;
+  var rows = [];
+  var ts = Number(updatedAt) || Date.now();
+  for (var off = 0, idx = 0; off < s.length; off += PHOTO_CHUNK_SIZE, idx++) {
+    rows.push([id, idx, s.slice(off, off + PHOTO_CHUNK_SIZE), ts]);
+  }
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, PHOTO_HEADERS.length).setValues(rows);
+  return rows.length;
+}
+
+/** PHOTOS 탭을 읽어 tripId → 완성된 HD data URL 맵으로 돌려준다 */
+function readPhotoMap_(ss) {
+  var sh = ensureSheet_(PHOTOS_SHEET, PHOTO_HEADERS, 'photo');
+  var last = sh.getLastRow();
+  if (last < 2) return {};
+  var vals = sh.getRange(2, 1, last - 1, PHOTO_HEADERS.length).getValues();
+  var groups = {};
+  for (var i = 0; i < vals.length; i++) {
+    var tripId = String(vals[i][0] === undefined || vals[i][0] === null ? '' : vals[i][0]).trim();
+    if (!tripId) continue;
+    var idx = Number(vals[i][1]);
+    if (!isFinite(idx)) idx = 0;
+    var data = vals[i][2] === undefined || vals[i][2] === null ? '' : String(vals[i][2]);
+    if (!groups[tripId]) groups[tripId] = [];
+    groups[tripId].push({ idx: idx, data: data });
+  }
+  var map = {};
+  for (var tid in groups) {
+    if (!Object.prototype.hasOwnProperty.call(groups, tid)) continue;
+    var parts = groups[tid];
+    parts.sort(function (a, b) { return a.idx - b.idx; });
+    var joined = '';
+    for (var k = 0; k < parts.length; k++) joined += parts[k].data;
+    var norm = normalizeCoverPhoto_(joined);
+    if (norm) map[tid] = norm;
+  }
+  return map;
+}
+
+/** 시트의 데이터 줄(헤더 제외)을 모두 지운다 */
+function clearSheetRows_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var n = last - 1;
+  sh.deleteRows(2, n);
+  return n;
+}
+
+/** 모든 기록·대표사진·삭제표시를 비운다 (헤더는 유지) */
+function resetAllData_() {
+  var ss = getSS_();
+  var total = 0;
+  total += clearSheetRows_(ensureSheet_(TRIPS_SHEET, TRIP_HEADERS, 'trip'));
+  total += clearSheetRows_(ensureSheet_(SPOTS_SHEET, SPOT_HEADERS, 'spot'));
+  total += clearSheetRows_(ensureSheet_(EPISODES_SHEET, EPISODE_HEADERS, 'episode'));
+  total += clearSheetRows_(ensureSheet_(PHOTOS_SHEET, PHOTO_HEADERS, 'photo'));
+  total += clearSheetRows_(getDeletedSheet_());
+  return total;
+}
+
 /* ============================ 직렬화 / 정규화 ============================ */
 
 function newId_(prefix) {
@@ -504,8 +627,8 @@ function normalizeCoverPhoto_(v) {
   if (!s) return '';
   // 이미지 data URL만 허용 (예: data:image/jpeg;base64,...)
   if (!/^data:image\/[a-z0-9.+-]+;base64,/i.test(s)) return '';
-  // 50,000자 셀 제한을 넘길 값은 잘린 이미지가 되지 않도록 아예 비운다
-  if (s.length > TRIP_COVER_MAX) return '';
+  // HD 대표사진 상한(350,000자)을 넘길 값은 잘린 이미지가 되지 않도록 아예 비운다
+  if (s.length > TRIP_PHOTO_MAX) return '';
   return s;
 }
 
@@ -594,7 +717,7 @@ function itemToRow_(kind, item) {
       item.splitCount || 2,
       JSON.stringify(item.expenses || []),
       Number(item.updatedAt) || Date.now(),
-      normalizeCoverPhoto_(item.coverPhoto)
+      normalizeCoverPhoto_(item.coverPhoto) ? PHOTO_MARKER : ''
     ];
   }
   if (kind === 'spot') {
