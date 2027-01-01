@@ -40,6 +40,8 @@ var TRIP_COVER_MAX = 49000;
 var TRIP_PHOTO_MAX = 350000;
 /** PHOTOS 탭 한 칸에 담는 최대 글자 수 (셀당 50,000자 제한보다 5,000자 여유) */
 var PHOTO_CHUNK_SIZE = 45000;
+/** 청크 맨 앞에 붙이는 안전 머리글자 — base64가 '+'/숫자로 시작해도 Sheets가 수식·숫자로 바꾸지 않게 한다 */
+var PHOTO_CHUNK_PREFIX = 'x';
 /** TRIPS.coverPhoto 칸에 남기는 표시 — 실제 사진은 PHOTOS 탭 청크에 있음을 뜻한다 */
 var PHOTO_MARKER = 'chunked';
 var PHOTO_HEADERS = ['tripId', 'chunkIdx', 'data', 'updatedAt'];
@@ -315,6 +317,8 @@ function ensureSheet_(name, headers, kind) {
       sh.getRange('C:D').setNumberFormat('@');
     } else if (kind === 'episode') {
       sh.getRange('F:F').setNumberFormat('@');
+    } else if (kind === 'photo') {
+      sh.getRange('C:C').setNumberFormat('@');
     }
   } catch (fmtErr) { /* 서식 실패는 무시 */ }
   return sh;
@@ -474,8 +478,9 @@ function writePhotoChunks_(ss, tripId, dataUrl, updatedAt) {
   if (!s) return 0;
   var rows = [];
   var ts = Number(updatedAt) || Date.now();
-  for (var off = 0, idx = 0; off < s.length; off += PHOTO_CHUNK_SIZE, idx++) {
-    rows.push([id, idx, s.slice(off, off + PHOTO_CHUNK_SIZE), ts]);
+  var payloadSize = PHOTO_CHUNK_SIZE - PHOTO_CHUNK_PREFIX.length;
+  for (var off = 0, idx = 0; off < s.length; off += payloadSize, idx++) {
+    rows.push([id, idx, PHOTO_CHUNK_PREFIX + s.slice(off, off + payloadSize), ts]);
   }
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, PHOTO_HEADERS.length).setValues(rows);
   return rows.length;
@@ -494,6 +499,7 @@ function readPhotoMap_(ss) {
     var idx = Number(vals[i][1]);
     if (!isFinite(idx)) idx = 0;
     var data = vals[i][2] === undefined || vals[i][2] === null ? '' : String(vals[i][2]);
+    if (data.charAt(0) === PHOTO_CHUNK_PREFIX) data = data.slice(1);
     if (!groups[tripId]) groups[tripId] = [];
     groups[tripId].push({ idx: idx, data: data });
   }
