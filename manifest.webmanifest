@@ -1,0 +1,33 @@
+{
+  "name": "두 가족 여행 기록실",
+  "short_name": "여행 기록실",
+  "description": "두 가족의 여행을 따뜻하게 모아두는 추억 앨범 — 여행 타임라인, 기록 보드, 맛집·숙소·명소 별점, 레전드 썰, 여행 경비·회비 요약",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8F4",
+  "theme_color": "#E86F68",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
